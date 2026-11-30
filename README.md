@@ -5,7 +5,13 @@ Convert local PDFs, Office documents and images to Markdown or self-contained HT
 ## Install
 
 ```sh
-go build -o mistral-cli .   # or: go install .
+go install github.com/fredrir/mistral-cli@latest
+```
+or build locally:
+```sh
+go build -o mistral-cli .
+# or
+go install .
 ```
 
 Single Go binary; no runtime dependencies beyond a keyring service for the stored key.
