@@ -7,8 +7,8 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // keyringStore keeps the API key in the OS native credential store (macOS

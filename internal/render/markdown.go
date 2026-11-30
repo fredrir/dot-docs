@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // markdownBody renders every page and concatenates them in order: pages are

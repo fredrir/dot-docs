@@ -8,7 +8,7 @@ import (
 	"html/template"
 	"strings"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
 	goldmarkhtml "github.com/yuin/goldmark/renderer/html"

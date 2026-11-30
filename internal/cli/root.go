@@ -7,15 +7,15 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const rootExample = `mistral-cli extract document.pdf
-mistral-cli extract document.pdf notes.md
-mistral-cli extract --pages 1-4,6-7 document.pdf
-mistral-cli login
-mistral-cli --version`
+const rootExample = `dot-docs extract document.pdf
+dot-docs extract document.pdf notes.md
+dot-docs extract --pages 1-4,6-7 document.pdf
+dot-docs login
+dot-docs --version`
 
 func newRootCommand(svc services) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "mistral-cli",
+		Use:     "dot-docs",
 		Short:   "Convert documents to Markdown with Mistral OCR",
 		Long:    `Convert local PDFs, Office documents and images to Markdown or HTML with Mistral OCR.`,
 		Example: rootExample,
@@ -34,7 +34,7 @@ func newRootCommand(svc services) *cobra.Command {
 }
 
 // validateRootArgs turns stray positional arguments into an unknown-command
-// error, pointing people who still run "mistral-cli document.pdf" at the
+// error, pointing people who still run "dot-docs document.pdf" at the
 // extract subcommand.
 func validateRootArgs(cmd *cobra.Command, args []string) error {
 	if len(args) == 0 {
@@ -44,5 +44,5 @@ func validateRootArgs(cmd *cobra.Command, args []string) error {
 	if suggestions := cmd.SuggestionsFor(unknown); len(suggestions) > 0 {
 		return fmt.Errorf("unknown command %q for %q\n\nDid you mean this?\n\t%s", unknown, cmd.CommandPath(), strings.Join(suggestions, "\n\t"))
 	}
-	return fmt.Errorf("unknown command %q for %q: to extract a document run %q", unknown, cmd.CommandPath(), "mistral-cli extract "+unknown)
+	return fmt.Errorf("unknown command %q for %q: to extract a document run %q", unknown, cmd.CommandPath(), "dot-docs extract "+unknown)
 }

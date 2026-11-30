@@ -6,22 +6,22 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 const completionLong = `Generate a completion script for your shell and write it to stdout.
 
 Load it for the current session:
 
-  source <(mistral-cli completion zsh)
-  source <(mistral-cli completion bash)
-  mistral-cli completion fish | source
-  mistral-cli completion powershell | Out-String | Invoke-Expression
+  source <(dot-docs completion zsh)
+  source <(dot-docs completion bash)
+  dot-docs completion fish | source
+  dot-docs completion powershell | Out-String | Invoke-Expression
 
 For a permanent zsh install, write the script to a directory on $fpath:
 
-  mistral-cli completion zsh > "${fpath[1]}/_mistral-cli"
+  dot-docs completion zsh > "${fpath[1]}/_dot-docs"
 
 then start a new shell or run compinit.`
 

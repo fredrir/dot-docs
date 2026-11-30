@@ -1,15 +1,15 @@
-# mistral-cli
+# dot-docs
 
 Convert local PDFs, Office documents and images to Markdown or self-contained HTML with Mistral OCR.
 
 ## Install
 
 ```sh
-go install github.com/fredrir/mistral-cli@latest
+go install github.com/fredrir/dot-docs@latest
 ```
 or build locally:
 ```sh
-go build -o mistral-cli .
+go build -o dot-docs .
 # or
 go install .
 ```
@@ -19,8 +19,8 @@ Single Go binary; no runtime dependencies beyond a keyring service for the store
 ## Quick start
 
 ```sh
-mistral-cli login                # paste key, stored in the OS keychain
-mistral-cli extract document.pdf # -> document.md
+dot-docs login                # paste key, stored in the OS keychain
+dot-docs extract document.pdf # -> document.md
 ```
 
 Document extraction runs as the `extract` subcommand; a bare file argument is
@@ -30,13 +30,13 @@ rejected with a hint to use it.
 
 | Command | Value |
 | --- | --- |
-| `mistral-cli` | Print help (no arguments) |
-| `mistral-cli help [command]` | Help for a command |
-| `mistral-cli login` | Verify the key (`GET /v1/models`), then store it |
-| `mistral-cli logout` | Remove the stored key (succeeds when absent) |
-| `mistral-cli extract <document> [output]` | OCR one file |
-| `mistral-cli completion [bash\|zsh\|fish\|powershell]` | Print a completion script |
-| `mistral-cli --version`, `-v` | Version (flag, not a subcommand) |
+| `dot-docs` | Print help (no arguments) |
+| `dot-docs help [command]` | Help for a command |
+| `dot-docs login` | Verify the key (`GET /v1/models`), then store it |
+| `dot-docs logout` | Remove the stored key (succeeds when absent) |
+| `dot-docs extract <document> [output]` | OCR one file |
+| `dot-docs completion [bash\|zsh\|fish\|powershell]` | Print a completion script |
+| `dot-docs --version`, `-v` | Version (flag, not a subcommand) |
 
 ## Flags
 
@@ -54,7 +54,7 @@ Flags for the `extract` command. Format flags are mutually exclusive; inline Mar
 | `--pages` | all | One-based selection, `1-4,6-7` (converted to 0-based for the API) |
 | `--model` | `mistral-ocr-latest` | Any non-empty OCR model id |
 | `--help`, `-h` | — | Help |
-| `--version`, `-v` | — | Version (`mistral-cli version dev` for source builds) |
+| `--version`, `-v` | — | Version (`dot-docs version dev` for source builds) |
 
 ## Environment
 
@@ -83,7 +83,7 @@ Flags for the `extract` command. Format flags are mutually exclusive; inline Mar
 | Store | Value |
 | --- | --- |
 | Keyring | macOS Keychain, Linux Secret Service, Windows Credential Manager |
-| Entry | Service `mistral-cli`, user `api-key` |
+| Entry | Service `dot-docs`, user `api-key` |
 | Fallback | None; no plaintext storage. Unavailable keyring tells you to set `MISTRAL_API_KEY` |
 | `login` | Verifies before replacing; a rejected key leaves the old one |
 | `logout` | Idempotent; `MISTRAL_API_KEY` is not affected |
@@ -101,20 +101,20 @@ Limits: 50 MB per file, 1000 pages per request. Files are sent inline as base64 
 ## Examples
 
 ```sh
-mistral-cli extract document.pdf
-mistral-cli extract document.pdf notes.md
-mistral-cli extract --pages 1-4,6-7 document.pdf
-mistral-cli extract --extract header,footer report.pdf
-mistral-cli extract --standalone-html slides.pptx slides.html
-mistral-cli extract --confidence-scores word scan.pdf
-mistral-cli --version
+dot-docs extract document.pdf
+dot-docs extract document.pdf notes.md
+dot-docs extract --pages 1-4,6-7 document.pdf
+dot-docs extract --extract header,footer report.pdf
+dot-docs extract --standalone-html slides.pptx slides.html
+dot-docs extract --confidence-scores word scan.pdf
+dot-docs --version
 ```
 
 ## Shell completion
 
 ```sh
-source <(mistral-cli completion zsh)                    # current session
-mistral-cli completion zsh > "${fpath[1]}/_mistral-cli" # permanent, then start a new shell
+source <(dot-docs completion zsh)                 # current session
+dot-docs completion zsh > "${fpath[1]}/_dot-docs" # permanent, then start a new shell
 ```
 
 `bash`, `fish` and `powershell` are supported by the same command.

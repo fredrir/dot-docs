@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // Renderers returns one renderer for every supported output format.

@@ -9,12 +9,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fredrir/mistral-cli/internal/app"
-	"github.com/fredrir/mistral-cli/internal/auth"
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/mistral"
-	"github.com/fredrir/mistral-cli/internal/render"
-	"github.com/fredrir/mistral-cli/internal/storage"
+	"github.com/fredrir/dot-docs/internal/app"
+	"github.com/fredrir/dot-docs/internal/auth"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/mistral"
+	"github.com/fredrir/dot-docs/internal/render"
+	"github.com/fredrir/dot-docs/internal/storage"
 )
 
 // services is the application surface the commands call. Function values keep

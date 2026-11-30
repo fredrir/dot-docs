@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // Service manages the stored API key and resolves the key used for requests.
@@ -70,5 +70,5 @@ func (s *Service) APIKey(ctx context.Context) (string, error) {
 // notLoggedInError tells the user how to provide a key while keeping the
 // underlying cause in the error chain.
 func notLoggedInError(cause error) error {
-	return fmt.Errorf("%w: run `mistral-cli login` or set %s", cause, config.APIKeyEnv)
+	return fmt.Errorf("%w: run `dot-docs login` or set %s", cause, config.APIKeyEnv)
 }

@@ -1,4 +1,4 @@
-module github.com/fredrir/mistral-cli
+module github.com/fredrir/dot-docs
 
 go 1.27.3
 

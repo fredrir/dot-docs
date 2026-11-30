@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // fakeStore is a CredentialStore with observable calls and injectable errors.
@@ -213,7 +213,7 @@ func TestAPIKeyNotLoggedInGuidance(t *testing.T) {
 	if !errors.Is(err, core.ErrNotLoggedIn) {
 		t.Fatalf("APIKey: error = %v, want ErrNotLoggedIn", err)
 	}
-	for _, want := range []string{"mistral-cli login", config.APIKeyEnv} {
+	for _, want := range []string{"dot-docs login", config.APIKeyEnv} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("APIKey error = %q, want guidance mentioning %q", err, want)
 		}

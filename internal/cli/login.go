@@ -10,7 +10,7 @@ import (
 	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func newLoginCommand(svc services) *cobra.Command {

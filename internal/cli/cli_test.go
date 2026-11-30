@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/app"
+	"github.com/fredrir/dot-docs/internal/app"
 )
 
 type fakeServices struct {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func floatPtr(v float64) *float64 { return &v }

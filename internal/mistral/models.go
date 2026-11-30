@@ -1,6 +1,6 @@
 package mistral
 
-import "github.com/fredrir/mistral-cli/internal/core"
+import "github.com/fredrir/dot-docs/internal/core"
 
 // ocrAPIRequest is the JSON body of POST /v1/ocr. False values for fields whose
 // API default is false are omitted; include_blocks is always sent because its

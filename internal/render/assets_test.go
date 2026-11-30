@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func base64String(s string) string {

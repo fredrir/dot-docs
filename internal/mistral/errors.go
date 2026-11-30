@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // Error is an error response returned by the Mistral API. Every non-2xx

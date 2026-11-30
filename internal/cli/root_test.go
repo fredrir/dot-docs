@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/app"
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/app"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func TestExtractDefaults(t *testing.T) {
@@ -226,7 +226,7 @@ func TestBareInvocationShowsHelp(t *testing.T) {
 		t.Errorf("extract calls = %d, want 0", len(fake.extractCalls))
 	}
 	help := strings.ToLower(res.stdout)
-	for _, want := range []string{"mistral-cli", "usage", "examples", "flags", "commands"} {
+	for _, want := range []string{"dot-docs", "usage", "examples", "flags", "commands"} {
 		if !strings.Contains(help, want) {
 			t.Errorf("help output does not contain %q:\n%s", want, res.stdout)
 		}
@@ -248,7 +248,7 @@ func TestHelpOutputIsFlushLeft(t *testing.T) {
 func TestHelpKeepsIntentionalContentIndentation(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "completion", "--help")
 	requireSuccess(t, res)
-	if !strings.Contains(res.stdout, "\n  source <(mistral-cli completion zsh)\n") {
+	if !strings.Contains(res.stdout, "\n  source <(dot-docs completion zsh)\n") {
 		t.Errorf("completion help lost its indented example:\n%s", res.stdout)
 	}
 	if !strings.Contains(res.stdout, "\nUSAGE\n") {
@@ -260,7 +260,7 @@ func TestHelpListsEveryCommand(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "--help")
 	requireSuccess(t, res)
 	wants := []string{
-		"mistral-cli [command]",
+		"dot-docs [command]",
 		"extract",
 		"completion",
 		"login",
@@ -308,8 +308,8 @@ func TestBareDocumentArgumentPointsAtExtract(t *testing.T) {
 	fake := newFakeServices()
 	res := runCLI(t, fake, "", "document.pdf")
 	requireFailure(t, res, "unknown command")
-	if !strings.Contains(res.stderr, "mistral-cli extract document.pdf") {
-		t.Errorf("stderr = %q, want a hint to run mistral-cli extract document.pdf", res.stderr)
+	if !strings.Contains(res.stderr, "dot-docs extract document.pdf") {
+		t.Errorf("stderr = %q, want a hint to run dot-docs extract document.pdf", res.stderr)
 	}
 	if len(fake.extractCalls) != 0 {
 		t.Errorf("extract calls = %d, want 0", len(fake.extractCalls))
@@ -341,7 +341,7 @@ func TestExtractBareInvocationShowsHelp(t *testing.T) {
 func TestVersionFlag(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "--version")
 	requireSuccess(t, res)
-	want := "mistral-cli version " + config.Version + "\n"
+	want := "dot-docs version " + config.Version + "\n"
 	if res.stdout != want {
 		t.Errorf("stdout = %q, want %q", res.stdout, want)
 	}
@@ -350,7 +350,7 @@ func TestVersionFlag(t *testing.T) {
 func TestVersionShorthand(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "-v")
 	requireSuccess(t, res)
-	if !strings.HasPrefix(res.stdout, "mistral-cli version ") {
+	if !strings.HasPrefix(res.stdout, "dot-docs version ") {
 		t.Errorf("stdout = %q, want the version line", res.stdout)
 	}
 }

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func TestStandaloneHTML(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark"
 	"time"
 
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func TestStandaloneMarkdownFrontMatter(t *testing.T) {

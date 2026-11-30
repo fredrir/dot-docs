@@ -8,17 +8,17 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fredrir/mistral-cli/internal/app"
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/app"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
-const extractExample = `mistral-cli extract document.pdf
-mistral-cli extract document.pdf notes.md
-mistral-cli extract --pages 1-4,6-7 document.pdf
-mistral-cli extract --extract header,footer report.pdf
-mistral-cli extract --standalone-html slides.pptx slides.html
-mistral-cli extract --confidence-scores word scan.pdf`
+const extractExample = `dot-docs extract document.pdf
+dot-docs extract document.pdf notes.md
+dot-docs extract --pages 1-4,6-7 document.pdf
+dot-docs extract --extract header,footer report.pdf
+dot-docs extract --standalone-html slides.pptx slides.html
+dot-docs extract --confidence-scores word scan.pdf`
 
 type extractOptions struct {
 	inlineMarkdown        bool

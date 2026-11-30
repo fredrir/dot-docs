@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 type fakeClient struct {

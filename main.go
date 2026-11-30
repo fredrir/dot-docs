@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/fredrir/mistral-cli/internal/cli"
+	"github.com/fredrir/dot-docs/internal/cli"
 )
 
 func main() {

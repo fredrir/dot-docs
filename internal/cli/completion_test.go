@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 func TestCompletionScripts(t *testing.T) {
@@ -25,7 +25,7 @@ func TestCompletionScripts(t *testing.T) {
 func TestZshCompletionScript(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "completion", "zsh")
 	requireSuccess(t, res)
-	for _, want := range []string{"#compdef mistral-cli", "_mistral-cli", "mistral-cli"} {
+	for _, want := range []string{"#compdef dot-docs", "_dot-docs", "dot-docs"} {
 		if !strings.Contains(res.stdout, want) {
 			t.Errorf("zsh script does not contain %q", want)
 		}
@@ -36,8 +36,8 @@ func TestCompletionHelpShowsInstallInstructions(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "completion", "--help")
 	requireSuccess(t, res)
 	for _, want := range []string{
-		"source <(mistral-cli completion zsh)",
-		`"${fpath[1]}/_mistral-cli"`,
+		"source <(dot-docs completion zsh)",
+		`"${fpath[1]}/_dot-docs"`,
 		"compinit",
 	} {
 		if !strings.Contains(res.stdout, want) {

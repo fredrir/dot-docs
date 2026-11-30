@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fredrir/mistral-cli/internal/config"
-	"github.com/fredrir/mistral-cli/internal/core"
+	"github.com/fredrir/dot-docs/internal/config"
+	"github.com/fredrir/dot-docs/internal/core"
 )
 
 // capturedRequest is a request received by a stub server.

@@ -3,12 +3,12 @@
 package config
 
 // Version is the CLI version. Release builds override it with
-// -ldflags "-X github.com/fredrir/mistral-cli/internal/config.Version=<version>".
+// -ldflags "-X github.com/fredrir/dot-docs/internal/config.Version=<version>".
 var Version = "dev"
 
 const (
 	// Name is the executable and keyring service name.
-	Name = "mistral-cli"
+	Name = "dot-docs"
 	// Description is shown in help output and OS integration points.
 	Description = "Convert PDFs and other documents to Markdown with Mistral OCR."
 

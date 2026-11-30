@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fredrir/mistral-cli/internal/storage"
+	"github.com/fredrir/dot-docs/internal/storage"
 )
 
 func TestExists(t *testing.T) {
