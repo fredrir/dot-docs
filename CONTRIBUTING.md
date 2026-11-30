@@ -46,6 +46,17 @@ go vet ./...
 golangci-lint run
 ```
 
+### Publishing a release
+
+Tag the commit you want to release with a version and push the tag:
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The packaged CLI reports the tag with `dot-docs --version`.
+
 ### API reference
 
 API reference can be found in [docs/Mistral_Document_Ai_Docs.md](docs/Mistral_Document_Ai_Docs.md)

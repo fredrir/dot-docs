@@ -1,0 +1,21 @@
+---
+version: 2
+project_name: dot-docs
+
+builds:
+  - env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X github.com/fredrir/dot-docs/internal/config.Version={{ .Tag }}
+
+archives:
+  - format_overrides:
+      - goos: windows
+        formats: [zip]
+
+release:
+  prerelease: auto
+  use_existing_draft: true
+  replace_existing_artifacts: true
