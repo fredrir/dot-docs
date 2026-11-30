@@ -14,17 +14,24 @@ go build -o dot-docs .
 go install .
 ```
 
-Single Go binary; no runtime dependencies beyond a keyring service for the stored key.
-
 ## Quick start
 
 ```sh
-dot-docs login                # paste key, stored in the OS keychain
+dot-docs login # add Mistral API Key
 dot-docs extract document.pdf # -> document.md
 ```
 
-Document extraction runs as the `extract` subcommand; a bare file argument is
-rejected with a hint to use it.
+## Examples
+
+```sh
+dot-docs extract document.pdf
+dot-docs extract document.pdf notes.md
+dot-docs extract --pages 1-4,6-7 document.pdf
+dot-docs extract --extract header,footer report.pdf
+dot-docs extract --standalone-html slides.pptx slides.html
+dot-docs extract --confidence-scores word scan.pdf
+dot-docs --version
+```
 
 ## Commands
 
@@ -40,7 +47,7 @@ rejected with a hint to use it.
 
 ## Flags
 
-Flags for the `extract` command. Format flags are mutually exclusive; inline Markdown is used when none is set.
+Flags for the `extract` command:
 
 | Flag | Default | Value |
 | --- | --- | --- |
@@ -56,39 +63,6 @@ Flags for the `extract` command. Format flags are mutually exclusive; inline Mar
 | `--help`, `-h` | — | Help |
 | `--version`, `-v` | — | Version (`dot-docs version dev` for source builds) |
 
-## Environment
-
-| Env | Default | Value |
-| --- | --- | --- |
-| `MISTRAL_API_KEY` | unset | API key; overrides the keyring |
-| `MISTRAL_API_BASE_URL` | `https://api.mistral.ai` | API base URL |
-
-## Output
-
-| Case | Result |
-| --- | --- |
-| No output argument | Input basename in the current directory with `.md`/`.html` |
-| Derived name taken | `name (1).md`, `name (2).md`, … |
-| Explicit output | Exact path; an existing file or directory is an error, nothing is overwritten |
-| Missing output parent | Created |
-| Images (Markdown modes, `--extract images`) | `<output-stem>_images/` next to the output, links rewritten; taken name gets ` (1)` |
-| HTML mode | No asset files; images embedded |
-| `--confidence-scores page\|block\|word` | `<output-stem>.confidence.json` (`model`, `granularity`, `pages`) |
-| stdout | One `✓ <path>` per artifact: output first, sidecar second |
-| stderr | Progress spinner (TTY only) and errors |
-| Exit code | `0` success or help, `1` error |
-
-## Authentication
-
-| Store | Value |
-| --- | --- |
-| Keyring | macOS Keychain, Linux Secret Service, Windows Credential Manager |
-| Entry | Service `dot-docs`, user `api-key` |
-| Fallback | None; no plaintext storage. Unavailable keyring tells you to set `MISTRAL_API_KEY` |
-| `login` | Verifies before replacing; a rejected key leaves the old one |
-| `logout` | Idempotent; `MISTRAL_API_KEY` is not affected |
-| Non-TTY `login` | Reads the first line of stdin |
-
 ## Supported inputs
 
 | Kind | Extensions |
@@ -96,36 +70,13 @@ Flags for the `extract` command. Format flags are mutually exclusive; inline Mar
 | Document | `pdf`, `docx`, `doc`, `pptx`, `ppt`, `xlsx`, `xls`, `csv`, `txt`, `rtf`, `epub` |
 | Image | `png`, `jpg`, `jpeg`, `webp` |
 
-Limits: 50 MB per file, 1000 pages per request. Files are sent inline as base64 data URLs.
-
-## Examples
-
-```sh
-dot-docs extract document.pdf
-dot-docs extract document.pdf notes.md
-dot-docs extract --pages 1-4,6-7 document.pdf
-dot-docs extract --extract header,footer report.pdf
-dot-docs extract --standalone-html slides.pptx slides.html
-dot-docs extract --confidence-scores word scan.pdf
-dot-docs --version
-```
+> **Limits:** 50 MB per file, 1000 pages per request
 
 ## Shell completion
+
+Shell completions for `bash`, `fish`, `powershell` and `zsh` are supported, and can be added trough `dot-docs completion [bash | fish | powershell | zsh]`. Example with zsh:
 
 ```sh
 source <(dot-docs completion zsh)                 # current session
 dot-docs completion zsh > "${fpath[1]}/_dot-docs" # permanent, then start a new shell
 ```
-
-`bash`, `fish` and `powershell` are supported by the same command.
-
-## Development
-
-```sh
-go build ./...
-go test ./...
-go vet ./...
-golangci-lint run
-```
-
-API reference: `docs/Mistral_Document_Ai_Docs.md`.
