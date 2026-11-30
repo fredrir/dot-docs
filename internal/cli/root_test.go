@@ -233,6 +233,29 @@ func TestBareInvocationShowsHelp(t *testing.T) {
 	}
 }
 
+func TestHelpOutputIsFlushLeft(t *testing.T) {
+	for _, args := range [][]string{{}, {"--help"}, {"help"}, {"login", "--help"}} {
+		res := runCLI(t, newFakeServices(), "", args...)
+		requireSuccess(t, res)
+		for i, line := range strings.Split(res.stdout, "\n") {
+			if line != strings.TrimLeft(line, " \t") {
+				t.Errorf("%v: help line %d is indented: %q", args, i+1, line)
+			}
+		}
+	}
+}
+
+func TestHelpKeepsIntentionalContentIndentation(t *testing.T) {
+	res := runCLI(t, newFakeServices(), "", "completion", "--help")
+	requireSuccess(t, res)
+	if !strings.Contains(res.stdout, "\n  source <(mistral-cli completion zsh)\n") {
+		t.Errorf("completion help lost its indented example:\n%s", res.stdout)
+	}
+	if !strings.Contains(res.stdout, "\nUSAGE\n") {
+		t.Errorf("completion help section is not flush left:\n%s", res.stdout)
+	}
+}
+
 func TestHelpListsEveryCommandAndFlag(t *testing.T) {
 	res := runCLI(t, newFakeServices(), "", "--help")
 	requireSuccess(t, res)

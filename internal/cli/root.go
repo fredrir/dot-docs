@@ -34,11 +34,9 @@ type rootOptions struct {
 func newRootCommand(svc services) *cobra.Command {
 	opts := &rootOptions{}
 	cmd := &cobra.Command{
-		Use:   "mistral-cli [document] [output]",
-		Short: "Convert documents to Markdown with Mistral OCR",
-		Long: `Convert local PDFs, Office documents and images to Markdown or HTML with Mistral OCR.
-
-The result is written to the current directory unless an output path is given; existing files are never overwritten. Images are extracted by default, and standalone HTML embeds everything in a single file.`,
+		Use:               "mistral-cli [document] [output]",
+		Short:             "Convert documents to Markdown with Mistral OCR",
+		Long:              `Convert local PDFs, Office documents and images to Markdown or HTML with Mistral OCR.`,
 		Example:           rootExample,
 		Args:              validateRootArgs,
 		ValidArgsFunction: completeRootArgs,

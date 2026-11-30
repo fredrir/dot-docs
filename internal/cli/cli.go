@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"charm.land/fang/v2"
+	"github.com/spf13/cobra"
 
 	"github.com/fredrir/mistral-cli/internal/app"
 	"github.com/fredrir/mistral-cli/internal/auth"
@@ -26,7 +26,7 @@ type services struct {
 }
 
 // Execute runs the CLI and returns the process exit code: 0 on success and 1
-// when the command fails. Errors are rendered by fang on stderr.
+// when the command fails. Errors are rendered on stderr.
 func Execute() int {
 	return run(context.Background(), wire(), os.Args[1:], os.Stdin, os.Stdout, os.Stderr)
 }
@@ -37,7 +37,14 @@ func run(ctx context.Context, svc services, args []string, stdin io.Reader, stdo
 	cmd.SetIn(stdin)
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
-	if err := fang.Execute(ctx, cmd, fang.WithVersion(config.Version), fang.WithoutManpage()); err != nil {
+	cmd.SilenceUsage = true
+	cmd.SilenceErrors = true
+	cmd.Version = config.Version
+	cmd.SetHelpFunc(func(helpCmd *cobra.Command, _ []string) {
+		writeHelp(helpCmd.OutOrStdout(), helpCmd)
+	})
+	if err := cmd.ExecuteContext(ctx); err != nil {
+		writeError(stderr, err)
 		return 1
 	}
 	return 0
