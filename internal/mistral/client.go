@@ -83,7 +83,7 @@ func (c *Client) do(ctx context.Context, apiKey, method, path string, in, out an
 	if err != nil {
 		return fmt.Errorf("call %s: %w", path, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	raw, err := readBody(resp.Body, c.maxResponseBytes)
 	if err != nil {

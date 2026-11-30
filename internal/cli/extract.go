@@ -18,9 +18,13 @@ func runExtract(cmd *cobra.Command, extract func(context.Context, app.ExtractReq
 		return err
 	}
 
-	printSuccess(cmd.OutOrStdout(), result.OutputPath)
+	if err := printSuccess(cmd.OutOrStdout(), result.OutputPath); err != nil {
+		return err
+	}
 	if result.ConfidencePath != "" {
-		printSuccess(cmd.OutOrStdout(), result.ConfidencePath)
+		if err := printSuccess(cmd.OutOrStdout(), result.ConfidencePath); err != nil {
+			return err
+		}
 	}
 	return nil
 }

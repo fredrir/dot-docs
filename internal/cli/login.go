@@ -29,8 +29,7 @@ The key is saved only after the API accepts it, so a failed login leaves any exi
 			if err := svc.login(cmd.Context(), apiKey); err != nil {
 				return err
 			}
-			printSuccess(cmd.OutOrStdout(), "Successfully authenticated")
-			return nil
+			return printSuccess(cmd.OutOrStdout(), "Successfully authenticated")
 		},
 	}
 }
@@ -47,8 +46,7 @@ Logging out when no key is stored still succeeds. A MISTRAL_API_KEY environment 
 			if err := svc.logout(); err != nil {
 				return err
 			}
-			printSuccess(cmd.OutOrStdout(), "Successfully logged out")
-			return nil
+			return printSuccess(cmd.OutOrStdout(), "Successfully logged out")
 		},
 	}
 }

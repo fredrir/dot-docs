@@ -386,7 +386,11 @@ func sparseFile(t *testing.T, name string, size int64) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	t.Cleanup(func() {
+		if err := f.Close(); err != nil {
+			t.Errorf("close %s: %v", name, err)
+		}
+	})
 	if err := f.Truncate(size); err != nil {
 		t.Fatal(err)
 	}

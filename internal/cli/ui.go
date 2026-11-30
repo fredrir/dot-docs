@@ -14,8 +14,9 @@ func successMark() string {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color("2")).Bold(true).Render("✓")
 }
 
-func printSuccess(w io.Writer, text string) {
-	lipgloss.Fprintln(w, successMark()+" "+text)
+func printSuccess(w io.Writer, text string) error {
+	_, err := lipgloss.Fprintln(w, successMark()+" "+text)
+	return err
 }
 
 func isTerminal(v any) bool {

@@ -262,7 +262,7 @@ func TestConfidenceSidecar(t *testing.T) {
 			modelIndex := strings.Index(raw, "\"model\":")
 			granularityIndex := strings.Index(raw, "\"granularity\":")
 			pagesIndex := strings.Index(raw, "\"pages\":")
-			if !(modelIndex < granularityIndex && granularityIndex < pagesIndex) {
+			if modelIndex >= granularityIndex || granularityIndex >= pagesIndex {
 				t.Errorf("top-level keys are not in contract order:\n%s", raw)
 			}
 			tt.check(t, reportPages(t, report))
