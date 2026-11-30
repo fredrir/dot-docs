@@ -51,8 +51,8 @@ golangci-lint run
 Tag the commit you want to release with a version and push the tag:
 
 ```sh
-git tag v1.2.3
-git push origin v1.2.3
+git tag -a v1.0.0 -m "Relase v1.0.0"
+git push origin v1.0.0
 ```
 
 The packaged CLI reports the tag with `dot-docs --version`.

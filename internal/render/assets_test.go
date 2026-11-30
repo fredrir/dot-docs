@@ -109,6 +109,20 @@ func TestMarkdownImageAssets(t *testing.T) {
 			wantBodies: []string{"![figure](<my report (1)_images/img-0.png>)"},
 		},
 		{
+			name: "data URL payloads are decoded",
+			pages: []core.Page{{
+				Markdown: "![figure](img-0.jpeg)\n",
+				Images: []core.Image{{
+					ID:          "img-0.jpeg",
+					ImageBase64: "data:image/jpeg;base64," + base64String("jpeg"),
+				}},
+			}},
+			opts:       core.RenderOptions{Extraction: core.ExtractImages, ImageDir: "doc_images"},
+			wantNames:  []string{"img-0.jpeg"},
+			wantBodies: []string{"![figure](<doc_images/img-0.jpeg>)"},
+			assetData:  map[string]string{"img-0.jpeg": "jpeg"},
+		},
+		{
 			name: "empty image directory keeps links but still writes assets",
 			pages: []core.Page{{
 				Markdown: "![figure](img-0.png)\n",
@@ -183,25 +197,85 @@ func TestMarkdownImageAssets(t *testing.T) {
 }
 
 func TestImageDecodeErrors(t *testing.T) {
-	doc := &core.Document{Pages: []core.Page{{
-		Markdown: "![figure](broken.png)",
-		Images:   []core.Image{{ID: "broken.png", ImageBase64: "not base64!"}},
-	}}}
-	for _, format := range []core.Format{
-		core.FormatInlineMarkdown,
-		core.FormatStandaloneMarkdown,
-		core.FormatStandaloneHTML,
-	} {
-		t.Run(format.String(), func(t *testing.T) {
-			_, err := Renderers()[format].Render(doc, core.RenderOptions{
-				Format:     format,
-				Extraction: core.ExtractImages,
-				ImageDir:   "images",
+	payloads := map[string]string{
+		"plain base64":           "not base64!",
+		"data URL payload":       "data:image/jpeg;base64,not base64!",
+		"data URL missing comma": "data:image/jpeg;base64",
+		"data URL not base64":    "data:image/jpeg,notbase64",
+	}
+	for name, payload := range payloads {
+		doc := &core.Document{Pages: []core.Page{{
+			Markdown: "![figure](broken.png)",
+			Images:   []core.Image{{ID: "broken.png", ImageBase64: payload}},
+		}}}
+		for _, format := range []core.Format{
+			core.FormatInlineMarkdown,
+			core.FormatStandaloneMarkdown,
+			core.FormatStandaloneHTML,
+		} {
+			t.Run(name+"/"+format.String(), func(t *testing.T) {
+				_, err := Renderers()[format].Render(doc, core.RenderOptions{
+					Format:     format,
+					Extraction: core.ExtractImages,
+					ImageDir:   "images",
+				})
+				if err == nil {
+					t.Fatal("Render() error = nil, want a base64 decode error")
+				}
 			})
-			if err == nil {
-				t.Fatal("Render() error = nil, want a base64 decode error")
+		}
+	}
+}
+
+func TestDecodeImageDataURL(t *testing.T) {
+	payload := base64String("jpeg")
+	tests := []struct {
+		name     string
+		id       string
+		value    string
+		wantData string
+		wantMIME string
+	}{
+		{"plain base64", "img-0", payload, "jpeg", "image/jpeg"},
+		{"data URL", "img-0", "data:image/jpeg;base64," + payload, "jpeg", "image/jpeg"},
+		{"declared media type is used when id has no extension", "img-0", "data:image/webp;base64," + payload, "jpeg", "image/webp"},
+		{"id extension wins over declared media type", "img-0.png", "data:image/jpeg;base64," + payload, "jpeg", "image/png"},
+		{"empty media type falls back to sniffing", "img-0", "data:;base64," + payload, "jpeg", "image/jpeg"},
+		{"missing padding is accepted", "img-0", "data:image/jpeg;base64,QQ", "A", "image/jpeg"},
+		{"uppercase scheme and encoding are accepted", "img-0", "DATA:IMAGE/PNG;BASE64," + payload, "jpeg", "image/png"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			decoded, err := decodeImage(core.Image{ID: tt.id, ImageBase64: tt.value})
+			if err != nil {
+				t.Fatalf("decodeImage() error = %v", err)
+			}
+			if got := string(decoded.data); got != tt.wantData {
+				t.Errorf("data = %q, want %q", got, tt.wantData)
+			}
+			if decoded.mime != tt.wantMIME {
+				t.Errorf("mime = %q, want %q", decoded.mime, tt.wantMIME)
 			}
 		})
+	}
+}
+
+func TestImageHasData(t *testing.T) {
+	tests := []struct {
+		value string
+		want  bool
+	}{
+		{"", false},
+		{"  ", false},
+		{"aGVsbG8=", true},
+		{"data:image/jpeg;base64,aGVsbG8=", true},
+		{"data:image/jpeg;base64,", false},
+		{"data:image/jpeg;base64,  ", false},
+	}
+	for _, tt := range tests {
+		if got := imageHasData(core.Image{ImageBase64: tt.value}); got != tt.want {
+			t.Errorf("imageHasData(%q) = %v, want %v", tt.value, got, tt.want)
+		}
 	}
 }
 
@@ -233,20 +307,25 @@ func TestImageMIME(t *testing.T) {
 	png := []byte("\x89PNG\r\n\x1a\n0000")
 	gif := []byte("GIF89a\x01\x00\x01\x00\x00\x00\x00;")
 	tests := []struct {
-		name string
-		id   string
-		data []byte
-		want string
+		name     string
+		id       string
+		declared string
+		data     []byte
+		want     string
 	}{
-		{"extension wins over content", "img-0.PNG", []byte("not an image"), "image/png"},
-		{"jpeg extension", "img-0.jpeg", nil, "image/jpeg"},
-		{"content sniffing", "", png, "image/png"},
-		{"content sniffing gif", "", gif, "image/gif"},
-		{"fallback", "", []byte("plain text"), "image/jpeg"},
+		{"extension wins over content", "img-0.PNG", "", []byte("not an image"), "image/png"},
+		{"jpeg extension", "img-0.jpeg", "", nil, "image/jpeg"},
+		{"extension wins over declared media type", "img-0.png", "image/jpeg", []byte("not an image"), "image/png"},
+		{"declared media type", "img-0", "image/webp", []byte("not an image"), "image/webp"},
+		{"declared media type is normalized", "img-0", "IMAGE/GIF", []byte("not an image"), "image/gif"},
+		{"non-image declared media type is ignored", "img-0", "text/plain", []byte("plain text"), "image/jpeg"},
+		{"content sniffing", "", "", png, "image/png"},
+		{"content sniffing gif", "", "", gif, "image/gif"},
+		{"fallback", "", "", []byte("plain text"), "image/jpeg"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := imageMIME(tt.id, tt.data); got != tt.want {
+			if got := imageMIME(tt.id, tt.declared, tt.data); got != tt.want {
 				t.Fatalf("imageMIME(%q, ...) = %q, want %q", tt.id, got, tt.want)
 			}
 		})

@@ -6,14 +6,7 @@ Convert local PDFs, Office documents and images to Markdown or self-contained HT
 
 ### Install trough Github Releases
 
-Download the [Github Release](https://github.com/fredrir/dot-docs/releases), then:
-
-```sh
-cd dot-docs-<VERSION>
-./dot-docs
-```
-
-> Add the executable [to your shell's `PATH`](https://gist.github.com/andatoshiki/d3d02353ee57d87378af60b84569de85) to run dot-docs from any cwd
+Download the [Github Release](https://github.com/fredrir/dot-docs/releases). Then add the executable [to your shell's PATH](https://gist.github.com/andatoshiki/d3d02353ee57d87378af60b84569de85) to run dot-docs from any cwd
 
 ### Install with Go
 
@@ -51,7 +44,7 @@ dot-docs extract document.pdf notes.md                          # -> notes.md
 dot-docs extract --pages 1-4,6-7 document.pdf                   # -> document.md, page 1, 2, 3, 4, 6 and 7
 dot-docs extract --extract header,footer report.pdf             # -> document.md
 dot-docs extract --standalone-html slides.pptx slides.html      # -> slides.html
-dot-docs extract --confidence-scores word scan.pdf
+dot-docs extract --confidence-scores word scan.pdf              # -> scan.md and scan.confidence.json
 dot-docs --version
 ```
 

@@ -33,7 +33,8 @@ type Page struct {
 }
 
 // Image is an image extracted from a page. ImageBase64 is empty unless the
-// request asked for image payloads.
+// request asked for image payloads; the API may return it as plain base64 or as
+// a base64 data URL.
 type Image struct {
 	ID                         string
 	TopLeftX, TopLeftY         int

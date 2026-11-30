@@ -16,31 +16,95 @@ import (
 // ![alt text](image-id).
 var imageRefPattern = regexp.MustCompile(`!\[([^\]]*)\]\(([^)\s]+)\)`)
 
+// dataURLPrefix starts a base64 image data URL such as
+// "data:image/jpeg;base64,/9j/4AAQ...". The OCR API uses this form for
+// image_base64, but plain base64 payloads are accepted as well.
+const dataURLPrefix = "data:"
+
 // decodedImage is an image payload plus the MIME type inferred for it.
 type decodedImage struct {
 	mime string
 	data []byte
 }
 
-// imageHasData reports whether the API returned a payload for the image.
-func imageHasData(img core.Image) bool {
-	return strings.TrimSpace(img.ImageBase64) != ""
+// imagePayload is a base64 payload plus the MIME type a data URL declared for
+// it. Plain base64 payloads leave declared empty.
+type imagePayload struct {
+	data     string
+	declared string
 }
 
-// decodeImage decodes the base64 payload and sniffs its MIME type.
+// imageHasData reports whether the API returned a payload for the image. A
+// data URL with an empty payload counts as no data.
+func imageHasData(img core.Image) bool {
+	value := strings.TrimSpace(img.ImageBase64)
+	if len(value) < len(dataURLPrefix) || !strings.EqualFold(value[:len(dataURLPrefix)], dataURLPrefix) {
+		return value != ""
+	}
+	_, data, ok := strings.Cut(value[len(dataURLPrefix):], ",")
+	if !ok {
+		// Malformed data URL: report it as data so decoding fails loudly
+		// instead of silently dropping the image.
+		return true
+	}
+	return strings.TrimSpace(data) != ""
+}
+
+// parseImagePayload splits a base64 data URL into its payload and declared
+// media type. Values without the data URL prefix are treated as plain base64.
+func parseImagePayload(value string) (imagePayload, error) {
+	if len(value) < len(dataURLPrefix) || !strings.EqualFold(value[:len(dataURLPrefix)], dataURLPrefix) {
+		return imagePayload{data: value}, nil
+	}
+	header, data, ok := strings.Cut(value[len(dataURLPrefix):], ",")
+	if !ok {
+		return imagePayload{}, fmt.Errorf("malformed data URL: missing comma")
+	}
+	header, ok = strings.CutSuffix(strings.ToLower(strings.TrimSpace(header)), ";base64")
+	if !ok {
+		return imagePayload{}, fmt.Errorf("unsupported data URL encoding: only base64 is supported")
+	}
+	mediaType, _, _ := strings.Cut(header, ";")
+	return imagePayload{data: strings.TrimSpace(data), declared: mediaType}, nil
+}
+
+// decodeImage decodes the base64 payload and infers its MIME type. Both plain
+// base64 and base64 data URLs are accepted.
 func decodeImage(img core.Image) (decodedImage, error) {
-	data, err := base64.StdEncoding.DecodeString(strings.TrimSpace(img.ImageBase64))
+	payload, err := parseImagePayload(strings.TrimSpace(img.ImageBase64))
 	if err != nil {
 		return decodedImage{}, fmt.Errorf("decode image %q: %w", img.ID, err)
 	}
-	return decodedImage{mime: imageMIME(img.ID, data), data: data}, nil
+	data, err := decodeImageBase64(payload.data)
+	if err != nil {
+		return decodedImage{}, fmt.Errorf("decode image %q: %w", img.ID, err)
+	}
+	return decodedImage{mime: imageMIME(img.ID, payload.declared, data), data: data}, nil
 }
 
-// imageMIME prefers the extension of the API image id, then content sniffing,
-// and finally falls back to JPEG for unidentifiable payloads.
-func imageMIME(id string, data []byte) string {
+// decodeImageBase64 decodes standard base64 and tolerates data URLs that omit
+// the trailing padding.
+func decodeImageBase64(payload string) ([]byte, error) {
+	data, err := base64.StdEncoding.DecodeString(payload)
+	if err == nil {
+		return data, nil
+	}
+	if unpadded, rawErr := base64.RawStdEncoding.DecodeString(payload); rawErr == nil {
+		return unpadded, nil
+	}
+	return nil, err
+}
+
+// imageMIME prefers the extension of the API image id, then the media type
+// declared by a data URL, then content sniffing, and finally falls back to JPEG
+// for unidentifiable payloads.
+func imageMIME(id, declared string, data []byte) string {
 	if mime := mimeForExtension(path.Ext(id)); mime != "" {
 		return mime
+	}
+	declared = strings.ToLower(strings.TrimSpace(declared))
+	if strings.HasPrefix(declared, "image/") {
+		return declared
 	}
 	detected := http.DetectContentType(data)
 	if i := strings.IndexByte(detected, ';'); i >= 0 {
