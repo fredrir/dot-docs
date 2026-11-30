@@ -19,9 +19,12 @@ Single Go binary; no runtime dependencies beyond a keyring service for the store
 ## Quick start
 
 ```sh
-mistral-cli login            # paste key, stored in the OS keychain
-mistral-cli document.pdf     # -> document.md
+mistral-cli login                # paste key, stored in the OS keychain
+mistral-cli extract document.pdf # -> document.md
 ```
+
+Document extraction runs as the `extract` subcommand; a bare file argument is
+rejected with a hint to use it.
 
 ## Commands
 
@@ -31,13 +34,13 @@ mistral-cli document.pdf     # -> document.md
 | `mistral-cli help [command]` | Help for a command |
 | `mistral-cli login` | Verify the key (`GET /v1/models`), then store it |
 | `mistral-cli logout` | Remove the stored key (succeeds when absent) |
-| `mistral-cli <document> [output]` | OCR one file |
+| `mistral-cli extract <document> [output]` | OCR one file |
 | `mistral-cli completion [bash\|zsh\|fish\|powershell]` | Print a completion script |
 | `mistral-cli --version`, `-v` | Version (flag, not a subcommand) |
 
 ## Flags
 
-Root command flags. Format flags are mutually exclusive; inline Markdown is used when none is set.
+Flags for the `extract` command. Format flags are mutually exclusive; inline Markdown is used when none is set.
 
 | Flag | Default | Value |
 | --- | --- | --- |
@@ -98,12 +101,12 @@ Limits: 50 MB per file, 1000 pages per request. Files are sent inline as base64 
 ## Examples
 
 ```sh
-mistral-cli document.pdf
-mistral-cli document.pdf notes.md
-mistral-cli --pages 1-4,6-7 document.pdf
-mistral-cli --extract header,footer report.pdf
-mistral-cli --standalone-html slides.pptx slides.html
-mistral-cli --confidence-scores word scan.pdf
+mistral-cli extract document.pdf
+mistral-cli extract document.pdf notes.md
+mistral-cli extract --pages 1-4,6-7 document.pdf
+mistral-cli extract --extract header,footer report.pdf
+mistral-cli extract --standalone-html slides.pptx slides.html
+mistral-cli extract --confidence-scores word scan.pdf
 mistral-cli --version
 ```
 

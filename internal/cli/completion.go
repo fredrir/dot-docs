@@ -135,7 +135,7 @@ func completePages(_ *cobra.Command, _ []string, _ string) ([]cobra.Completion, 
 	return nil, cobra.ShellCompDirectiveNoFileComp
 }
 
-func completeRootArgs(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
+func completeExtractArgs(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
 	if len(args) > 0 {
 		return nil, cobra.ShellCompDirectiveDefault
 	}

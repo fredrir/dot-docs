@@ -122,8 +122,8 @@ func TestPagesCompletionDisablesFileCompletion(t *testing.T) {
 	}
 }
 
-func TestRootArgCompletion(t *testing.T) {
-	choices, directive := completeRootArgs(nil, nil, "")
+func TestExtractArgCompletion(t *testing.T) {
+	choices, directive := completeExtractArgs(nil, nil, "")
 	if directive != cobra.ShellCompDirectiveFilterFileExt {
 		t.Errorf("directive = %v, want FilterFileExt", directive)
 	}
@@ -140,7 +140,7 @@ func TestRootArgCompletion(t *testing.T) {
 		}
 	}
 
-	choices, directive = completeRootArgs(nil, []string{"document.pdf"}, "")
+	choices, directive = completeExtractArgs(nil, []string{"document.pdf"}, "")
 	if choices != nil {
 		t.Errorf("second-arg choices = %v, want nil", choices)
 	}
@@ -150,7 +150,7 @@ func TestRootArgCompletion(t *testing.T) {
 }
 
 func TestFlagCompletionsAreRegistered(t *testing.T) {
-	cmd := newRootCommand(newFakeServices().services())
+	cmd := newExtractCommand(newFakeServices().services())
 	for _, name := range []string{"model", "confidence-scores", "extract", "pages"} {
 		if _, ok := cmd.GetFlagCompletionFunc(name); !ok {
 			t.Errorf("no completion registered for --%s", name)
