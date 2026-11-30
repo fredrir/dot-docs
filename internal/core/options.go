@@ -9,18 +9,11 @@ import (
 	"strings"
 )
 
-// Format is the shape of the rendered output.
 type Format uint8
 
 const (
-	// FormatInlineMarkdown is the default: page markdown concatenated into a
-	// plain .md file, with extracted images referenced as sibling files.
 	FormatInlineMarkdown Format = iota
-	// FormatStandaloneMarkdown is a complete .md document: YAML front matter
-	// with document metadata, then the same content as FormatInlineMarkdown.
 	FormatStandaloneMarkdown
-	// FormatStandaloneHTML is a self-contained .html document: embedded CSS
-	// and embedded images, no external assets.
 	FormatStandaloneHTML
 )
 
@@ -37,7 +30,6 @@ func (f Format) String() string {
 	}
 }
 
-// Extension is the output file extension, including the leading dot.
 func (f Format) Extension() string {
 	if f == FormatStandaloneHTML {
 		return ".html"
@@ -45,24 +37,16 @@ func (f Format) Extension() string {
 	return ".md"
 }
 
-// Extraction is a bit set of content the request asks the API to pull out of
-// the page flow.
 type Extraction uint8
 
 const (
-	// ExtractImages asks for image payloads so they can be written as files.
 	ExtractImages Extraction = 1 << iota
-	// ExtractHeaders moves page headers into Page.Header.
 	ExtractHeaders
-	// ExtractFooters moves page footers into Page.Footer.
 	ExtractFooters
 
-	// DefaultExtraction mirrors the OCR playground default: images only.
 	DefaultExtraction = ExtractImages
 )
 
-// ParseExtraction parses a comma separated list such as "images,header,footer".
-// An empty list or "none" yields no extraction.
 func ParseExtraction(spec string) (Extraction, error) {
 	var e Extraction
 	for _, raw := range strings.Split(spec, ",") {
@@ -82,7 +66,6 @@ func ParseExtraction(spec string) (Extraction, error) {
 	return e, nil
 }
 
-// Has reports whether every bit in want is set.
 func (e Extraction) Has(want Extraction) bool { return e&want == want }
 
 func (e Extraction) String() string {
@@ -105,7 +88,6 @@ func (e Extraction) String() string {
 	return strings.Join(parts, ",")
 }
 
-// ConfidenceLevel selects the confidence scores requested from the API.
 type ConfidenceLevel uint8
 
 const (
@@ -130,7 +112,6 @@ func (c ConfidenceLevel) String() string {
 	}
 }
 
-// ParseConfidence parses a --confidence-scores value.
 func ParseConfidence(spec string) (ConfidenceLevel, error) {
 	switch strings.ToLower(strings.TrimSpace(spec)) {
 	case "", "none":
@@ -146,10 +127,6 @@ func ParseConfidence(spec string) (ConfidenceLevel, error) {
 	}
 }
 
-// ParsePages parses a human page selection such as "1-4,6-7" and returns the
-// zero-based, de-duplicated, ascending page indexes the API expects. Page
-// numbers on the command line are one-based; page 0 and negative numbers are
-// rejected.
 func ParsePages(spec string) ([]int, error) {
 	spec = strings.TrimSpace(spec)
 	if spec == "" {
@@ -202,29 +179,25 @@ func parsePageNumber(s string) (int, error) {
 	return n, nil
 }
 
-// InputKind tells the API which document chunk to build.
 type InputKind uint8
 
 const (
-	InputDocument InputKind = iota // document_url chunk (PDF, Office, EPUB, ...)
-	InputImage                     // image_url chunk (PNG, JPEG, WEBP)
+	InputDocument InputKind = iota
+	InputImage
 )
 
-// Input is a local file encoded for the OCR request.
 type Input struct {
 	Filename string
 	MIME     string
 	Kind     InputKind
-	// DataURL is a base64 data URL ready to be sent as document_url/image_url.
 	DataURL string
 	Bytes   int64
 }
 
-// OCRRequest is everything the Mistral adapter needs to call POST /v1/ocr.
 type OCRRequest struct {
 	Model         string
 	Input         Input
-	Pages         []int // zero-based
+	Pages         []int
 	IncludeBlocks bool
 	Confidence    ConfidenceLevel
 	Extraction    Extraction

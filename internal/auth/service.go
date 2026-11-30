@@ -11,7 +11,6 @@ import (
 	"github.com/fredrir/dot-docs/internal/core"
 )
 
-// Service manages the stored API key and resolves the key used for requests.
 type Service struct {
 	store    core.CredentialStore
 	verifier core.KeyVerifier
@@ -19,13 +18,10 @@ type Service struct {
 
 var _ core.CredentialProvider = (*Service)(nil)
 
-// NewService wires the credential store and the verifier used by Login.
 func NewService(store core.CredentialStore, verifier core.KeyVerifier) *Service {
 	return &Service{store: store, verifier: verifier}
 }
 
-// Login verifies apiKey against the API and only then replaces the stored key.
-// A rejected or empty key leaves any existing login untouched.
 func (s *Service) Login(ctx context.Context, apiKey string) error {
 	apiKey = strings.TrimSpace(apiKey)
 	if apiKey == "" {
@@ -40,7 +36,6 @@ func (s *Service) Login(ctx context.Context, apiKey string) error {
 	return nil
 }
 
-// Logout removes the stored key. It succeeds when no key is stored.
 func (s *Service) Logout() error {
 	if err := s.store.Delete(); err != nil {
 		return fmt.Errorf("remove stored API key: %w", err)
@@ -48,9 +43,6 @@ func (s *Service) Logout() error {
 	return nil
 }
 
-// APIKey returns the key to use for a request. A key in MISTRAL_API_KEY wins
-// over the credential store; the store is only read when the environment is
-// empty.
 func (s *Service) APIKey(ctx context.Context) (string, error) {
 	if apiKey := strings.TrimSpace(os.Getenv(config.APIKeyEnv)); apiKey != "" {
 		return apiKey, nil
@@ -67,8 +59,6 @@ func (s *Service) APIKey(ctx context.Context) (string, error) {
 	return strings.TrimSpace(apiKey), nil
 }
 
-// notLoggedInError tells the user how to provide a key while keeping the
-// underlying cause in the error chain.
 func notLoggedInError(cause error) error {
 	return fmt.Errorf("%w: run `dot-docs login` or set %s", cause, config.APIKeyEnv)
 }

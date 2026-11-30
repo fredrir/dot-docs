@@ -20,8 +20,6 @@ const (
 	helpColumnSpacing = 2
 )
 
-// Help styles mirror the theme the CLI used before and leave the layout flat:
-// every line starts at column zero so the help text can be copied as-is.
 var (
 	helpTitleStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#F5EF34"))
 	helpNameStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("#7272FF"))
@@ -36,7 +34,6 @@ type helpRow struct {
 	help string
 }
 
-// writeHelp renders the help for cmd without any leading indentation.
 func writeHelp(w io.Writer, cmd *cobra.Command) {
 	width := helpWidth(w)
 	for _, line := range helpLines(cmd, width) {
@@ -269,9 +266,6 @@ func renderHelpRows(rows []helpRow, column int) []string {
 	return lines
 }
 
-// wrapText wraps every source line of text to width using a greedy fill. Blank
-// lines and leading indentation are kept so intentionally indented blocks stay
-// readable.
 func wrapText(text string, width int) []string {
 	var lines []string
 	for _, source := range strings.Split(text, "\n") {

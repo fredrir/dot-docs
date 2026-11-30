@@ -10,25 +10,14 @@ import (
 	"github.com/fredrir/dot-docs/internal/core"
 )
 
-// Error is an error response returned by the Mistral API. Every non-2xx
-// response becomes an *Error; a 401 additionally unwraps to
-// core.ErrInvalidAPIKey.
 type Error struct {
-	// StatusCode is the HTTP status code of the response.
 	StatusCode int
-	// Code is the API error code. Numeric codes are stringified.
 	Code string
-	// Type is the API error type, for example "invalid_request_error".
 	Type string
-	// Message is the human readable API message. For 422 responses it is built
-	// from the validation details.
 	Message string
-	// RetryAfter is the delay requested by the Retry-After header, or zero when
-	// the API sent none.
 	RetryAfter time.Duration
 }
 
-// Error implements error.
 func (e *Error) Error() string {
 	var b strings.Builder
 	b.WriteString("mistral api: ")
@@ -68,7 +57,6 @@ func (e *Error) Error() string {
 	return b.String()
 }
 
-// Unwrap exposes the sentinel errors callers can test with errors.Is.
 func (e *Error) Unwrap() error {
 	if e.StatusCode == http.StatusUnauthorized {
 		return core.ErrInvalidAPIKey
@@ -76,7 +64,6 @@ func (e *Error) Unwrap() error {
 	return nil
 }
 
-// newAPIError decodes a non-2xx response body and headers into an Error.
 func newAPIError(resp *http.Response, body []byte) *Error {
 	apiErr := &Error{StatusCode: resp.StatusCode}
 
@@ -106,7 +93,6 @@ func newAPIError(resp *http.Response, body []byte) *Error {
 	return apiErr
 }
 
-// scalarText renders a JSON string or number as a plain string.
 func scalarText(raw json.RawMessage) string {
 	if len(raw) == 0 {
 		return ""
@@ -122,7 +108,6 @@ func scalarText(raw json.RawMessage) string {
 	return ""
 }
 
-// detailMessage turns the 422 "detail" field into one readable sentence.
 func detailMessage(raw json.RawMessage) string {
 	if len(raw) == 0 {
 		return ""
@@ -145,7 +130,6 @@ func detailMessage(raw json.RawMessage) string {
 	return strings.Join(parts, "; ")
 }
 
-// detailEntry renders one validation error as "field.path: message".
 func detailEntry(raw json.RawMessage) string {
 	var text string
 	if json.Unmarshal(raw, &text) == nil {
@@ -179,8 +163,6 @@ func detailEntry(raw json.RawMessage) string {
 	return strings.Join(loc, ".") + ": " + msg
 }
 
-// bodySnippet keeps a short, valid UTF-8 excerpt of a non-JSON error body, for
-// example an HTML page produced by a proxy.
 func bodySnippet(body []byte) string {
 	text := strings.TrimSpace(string(body))
 	if text == "" {
@@ -193,7 +175,6 @@ func bodySnippet(body []byte) string {
 	return text
 }
 
-// retryAfter parses the Retry-After header in either of its forms.
 func retryAfter(header http.Header) time.Duration {
 	value := strings.TrimSpace(header.Get("Retry-After"))
 	if value == "" {

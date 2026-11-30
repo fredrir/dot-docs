@@ -1,5 +1,3 @@
-// Package app contains the application services. They orchestrate the core
-// ports and contain no presentation or transport code.
 package app
 
 import (
@@ -13,20 +11,17 @@ import (
 	"github.com/fredrir/dot-docs/internal/core"
 )
 
-// ExtractRequest is one document to OCR.
 type ExtractRequest struct {
 	InputPath  string
-	OutputPath string // optional; derived from InputPath when empty
+	OutputPath string
 	Model      string
 	Format     core.Format
 	Extraction core.Extraction
 	Confidence core.ConfidenceLevel
-	Pages      []int // zero-based
-	// IncludeBlocks requests paragraph-level bounding boxes (API include_blocks).
+	Pages      []int
 	IncludeBlocks bool
 }
 
-// ExtractResult reports what was written.
 type ExtractResult struct {
 	OutputPath     string
 	AssetDir       string
@@ -34,8 +29,6 @@ type ExtractResult struct {
 	Pages          int
 }
 
-// Extractor is the central application service: validate, resolve credentials,
-// call OCR, render, persist.
 type Extractor struct {
 	Client      core.OCRClient
 	Credentials core.CredentialProvider
@@ -43,7 +36,6 @@ type Extractor struct {
 	Storage     core.Storage
 }
 
-// Extract runs the full lifecycle for one document.
 func (e *Extractor) Extract(ctx context.Context, req ExtractRequest) (ExtractResult, error) {
 	var result ExtractResult
 
@@ -63,8 +55,6 @@ func (e *Extractor) Extract(ctx context.Context, req ExtractRequest) (ExtractRes
 		model = config.DefaultModel
 	}
 
-	// Resolve every destination before spending a request, so a name clash or
-	// an unwritable location fails fast.
 	outputPath, err := e.resolveOutput(req.InputPath, req.OutputPath, req.Format)
 	if err != nil {
 		return result, err
@@ -124,9 +114,6 @@ func (e *Extractor) Extract(ctx context.Context, req ExtractRequest) (ExtractRes
 	return result, nil
 }
 
-// persist writes assets and the confidence sidecar first and the main artifact
-// last, so a partially written document never looks like a successful
-// conversion. It returns the path of the sidecar it wrote, if any.
 func (e *Extractor) persist(outputPath, assetDir string, rendered core.Rendered) (string, error) {
 	confidencePath := ""
 	if rendered.Confidence != nil {
@@ -176,8 +163,6 @@ func (e *Extractor) cleanup(assetDir, confidencePath string) {
 	}
 }
 
-// readInput stats the input before reading so oversized or non-regular files
-// fail without loading them into memory.
 func readInput(path string) (core.Input, error) {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -197,8 +182,6 @@ func readInput(path string) (core.Input, error) {
 	return core.BuildInput(path, data)
 }
 
-// resolveOutput returns the path to write. An explicit destination must not
-// exist; a derived destination gets a " (n)" suffix instead of overwriting.
 func (e *Extractor) resolveOutput(inputPath, explicitPath string, format core.Format) (string, error) {
 	if explicitPath != "" {
 		exists, err := e.Storage.Exists(explicitPath)
@@ -214,8 +197,6 @@ func (e *Extractor) resolveOutput(inputPath, explicitPath string, format core.Fo
 	return e.uniquePath(name)
 }
 
-// resolveAssetDir picks an unused directory next to the output file and returns
-// the relative image directory used in markdown plus its absolute path.
 func (e *Extractor) resolveAssetDir(outputPath string) (imageDir, assetDir string, err error) {
 	stem := strings.TrimSuffix(filepath.Base(outputPath), filepath.Ext(outputPath))
 	dir := filepath.Dir(outputPath)
@@ -227,8 +208,6 @@ func (e *Extractor) resolveAssetDir(outputPath string) (imageDir, assetDir strin
 	return filepath.Base(assetDir), assetDir, nil
 }
 
-// uniqueDir appends " (n)" until dir does not exist. Unlike uniquePath it
-// treats the whole name as a stem, so dots inside it are preserved.
 func (e *Extractor) uniqueDir(dir string) (string, error) {
 	candidate := dir
 	for n := 1; n < 10000; n++ {
@@ -244,7 +223,6 @@ func (e *Extractor) uniqueDir(dir string) (string, error) {
 	return "", fmt.Errorf("cannot find a free directory name for %s", dir)
 }
 
-// uniquePath appends " (n)" before the extension until path does not exist.
 func (e *Extractor) uniquePath(path string) (string, error) {
 	exists, err := e.Storage.Exists(path)
 	if err != nil {

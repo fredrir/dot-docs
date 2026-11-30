@@ -8,16 +8,12 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-// errorHeaderStyle follows the previous error banner so failures stay easy to
-// spot, but the banner is not indented.
 var errorHeaderStyle = lipgloss.NewStyle().
 	Bold(true).
 	Foreground(lipgloss.Color("#FFFAF1")).
 	Background(lipgloss.Color("#FF388B")).
 	Padding(0, 1)
 
-// writeError prints err to w, plain when w is not a terminal and with the
-// styled banner when it is.
 func writeError(w io.Writer, err error) {
 	if !isTerminal(w) {
 		_, _ = fmt.Fprintln(w, err.Error())
@@ -32,8 +28,6 @@ func writeError(w io.Writer, err error) {
 	}
 }
 
-// isUsageError reports whether err reads like a flag or argument problem, in
-// which case the error output points at --help.
 func isUsageError(err error) bool {
 	for _, prefix := range []string{
 		"flag needs an argument:",

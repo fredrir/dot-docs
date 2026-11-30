@@ -33,9 +33,6 @@ func newRootCommand(svc services) *cobra.Command {
 	return cmd
 }
 
-// validateRootArgs turns stray positional arguments into an unknown-command
-// error, pointing people who still run "dot-docs document.pdf" at the
-// extract subcommand.
 func validateRootArgs(cmd *cobra.Command, args []string) error {
 	if len(args) == 0 {
 		return nil

@@ -9,15 +9,10 @@ import (
 )
 
 const (
-	// MaxDocumentBytes is the documented Mistral OCR limit for a document
-	// (50 MB, decimal).
 	MaxDocumentBytes = 50_000_000
-	// MaxDocumentPages is the documented Mistral OCR page limit.
 	MaxDocumentPages = 1000
 )
 
-// FileType maps a supported extension to the MIME type sent to the API and the
-// chunk kind used for it.
 type FileType struct {
 	MIME string
 	Kind InputKind
@@ -41,14 +36,11 @@ var fileTypes = map[string]FileType{
 	".webp": {"image/webp", InputImage},
 }
 
-// LookupFileType reports the file type for path, based on its extension.
 func LookupFileType(path string) (FileType, bool) {
 	t, ok := fileTypes[strings.ToLower(filepath.Ext(path))]
 	return t, ok
 }
 
-// SupportedExtensions returns every accepted extension, sorted, including the
-// leading dot.
 func SupportedExtensions() []string {
 	exts := make([]string, 0, len(fileTypes))
 	for ext := range fileTypes {
@@ -58,8 +50,6 @@ func SupportedExtensions() []string {
 	return exts
 }
 
-// BuildInput validates data for filename and encodes it as a base64 data URL.
-// The Mistral OCR API accepts documents inline; no upload round trip is needed.
 func BuildInput(filename string, data []byte) (Input, error) {
 	fileType, ok := LookupFileType(filename)
 	if !ok {

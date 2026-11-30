@@ -1,5 +1,3 @@
-// Package mistral adapts the Mistral OCR REST API to the core ports. It owns
-// the HTTP transport, the wire structs and the error mapping, and nothing else.
 package mistral
 
 import (
@@ -17,16 +15,10 @@ import (
 )
 
 const (
-	// defaultMaxResponseBytes caps a response body. OCR responses can embed
-	// base64 page images, so the cap is deliberately generous.
-	defaultMaxResponseBytes = int64(256 << 20) // 256 MiB
-	// requestTimeout bounds one HTTP call. OCR of a large document can take
-	// minutes, so the limit is far above the usual API latency.
+	defaultMaxResponseBytes = int64(256 << 20)
 	requestTimeout = 10 * time.Minute
 )
 
-// Client is an HTTP client for the Mistral API. It implements core.OCRClient
-// and core.KeyVerifier.
 type Client struct {
 	baseURL          string
 	http             *http.Client
@@ -38,8 +30,6 @@ var (
 	_ core.KeyVerifier = (*Client)(nil)
 )
 
-// NewClient returns a client for baseURL, for example https://api.mistral.ai.
-// A trailing slash is accepted.
 func NewClient(baseURL string) *Client {
 	return &Client{
 		baseURL:          strings.TrimRight(baseURL, "/"),
@@ -48,16 +38,10 @@ func NewClient(baseURL string) *Client {
 	}
 }
 
-// VerifyKey reports whether the API accepts apiKey. It calls GET /v1/models,
-// which does not consume OCR pages, and returns an *Error for API rejections.
 func (c *Client) VerifyKey(ctx context.Context, apiKey string) error {
 	return c.do(ctx, apiKey, http.MethodGet, "/v1/models", nil, nil)
 }
 
-// do sends one JSON request and decodes the response body into out. out may be
-// nil when the response payload is irrelevant. Non-2xx responses become
-// *Error values; transport, encoding and decoding failures are wrapped with
-// the call they belong to.
 func (c *Client) do(ctx context.Context, apiKey, method, path string, in, out any) error {
 	var body io.Reader
 	if in != nil {
@@ -101,8 +85,6 @@ func (c *Client) do(ctx context.Context, apiKey, method, path string, in, out an
 	return nil
 }
 
-// readBody reads at most limit bytes and reports a clear error when the body
-// is larger, so a broken or hostile response cannot exhaust memory.
 func readBody(r io.Reader, limit int64) ([]byte, error) {
 	data, err := io.ReadAll(io.LimitReader(r, limit+1))
 	if err != nil {

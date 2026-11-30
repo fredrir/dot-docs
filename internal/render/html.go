@@ -17,8 +17,6 @@ import (
 //go:embed styles.css
 var stylesheet string
 
-// markdownConverter renders OCR markdown (including GFM tables,
-// strikethrough and autolinks) with raw HTML passthrough.
 var markdownConverter = goldmark.New(
 	goldmark.WithExtensions(extension.GFM),
 	goldmark.WithRendererOptions(goldmarkhtml.WithUnsafe()),
@@ -55,7 +53,6 @@ var documentTemplate = template.Must(template.New("document").Parse(`<!DOCTYPE h
 </html>
 `))
 
-// htmlPage is one rendered section of the standalone document.
 type htmlPage struct {
 	Number int
 	Header template.HTML
@@ -63,15 +60,12 @@ type htmlPage struct {
 	Footer template.HTML
 }
 
-// htmlDocument is the data model of the standalone template.
 type htmlDocument struct {
 	Title  string
 	Styles template.CSS
 	Pages  []htmlPage
 }
 
-// renderHTML builds a complete, self contained HTML5 document. Images with a
-// payload become data URIs; nothing is written as a separate asset.
 func renderHTML(doc *core.Document, opts core.RenderOptions) ([]byte, error) {
 	numbers := pageNumbers(doc)
 	pages := make([]htmlPage, 0, len(doc.Pages))
@@ -109,8 +103,6 @@ func renderHTML(doc *core.Document, opts core.RenderOptions) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-// pageDataURIs embeds every image that carries a payload, keyed by the API
-// image id used in the page markdown.
 func pageDataURIs(page *core.Page) (map[string]string, error) {
 	uris := make(map[string]string, len(page.Images))
 	for _, img := range page.Images {
@@ -126,8 +118,6 @@ func pageDataURIs(page *core.Page) (map[string]string, error) {
 	return uris, nil
 }
 
-// convertedFurniture markdown-converts the extracted header and footer when the
-// corresponding extraction flag is on.
 func convertedFurniture(page *core.Page, opts core.RenderOptions) (header, footer template.HTML, err error) {
 	if opts.Extraction.Has(core.ExtractHeaders) {
 		if text := strings.TrimSpace(page.Header); text != "" {
@@ -150,9 +140,6 @@ func convertedFurniture(page *core.Page, opts core.RenderOptions) (header, foote
 	return header, footer, nil
 }
 
-// convertMarkdown renders markdown to HTML. The result is trusted template
-// content: goldmark applies its own escaping to everything except raw HTML,
-// which the contract explicitly allows.
 func convertMarkdown(source string) (template.HTML, error) {
 	var out bytes.Buffer
 	if err := markdownConverter.Convert([]byte(source), &out); err != nil {

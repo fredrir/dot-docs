@@ -7,16 +7,12 @@ import (
 	"github.com/fredrir/dot-docs/internal/core"
 )
 
-// confidenceReport is the on disk confidence sidecar. The struct field order is
-// also the JSON key order, keeping the file deterministic.
 type confidenceReport struct {
 	Model       string           `json:"model"`
 	Granularity string           `json:"granularity"`
 	Pages       []pageConfidence `json:"pages"`
 }
 
-// pageConfidence holds the scores of one page. Empty slices and nil pointers
-// are omitted.
 type pageConfidence struct {
 	Page    int               `json:"page"`
 	Average *float64          `json:"average,omitempty"`
@@ -25,14 +21,12 @@ type pageConfidence struct {
 	Blocks  []blockConfidence `json:"blocks,omitempty"`
 }
 
-// wordConfidence is one scored word.
 type wordConfidence struct {
 	Text       string  `json:"text,omitempty"`
 	Confidence float64 `json:"confidence"`
 	StartIndex int     `json:"start_index"`
 }
 
-// blockConfidence mirrors the per block signals of core.BlockConfidence.
 type blockConfidence struct {
 	Type      string   `json:"type,omitempty"`
 	Content   string   `json:"content,omitempty"`
@@ -41,8 +35,6 @@ type blockConfidence struct {
 	BlockType *float64 `json:"block_type,omitempty"`
 }
 
-// confidenceJSON encodes the sidecar requested through opts.Confidence. It
-// returns nil when scores were not requested.
 func confidenceJSON(doc *core.Document, opts core.RenderOptions) ([]byte, error) {
 	if opts.Confidence == core.ConfidenceNone {
 		return nil, nil
@@ -66,8 +58,6 @@ func confidenceJSON(doc *core.Document, opts core.RenderOptions) ([]byte, error)
 	return data, nil
 }
 
-// confidenceForPage converts one page, reporting false when the page carries no
-// scores at the requested granularity.
 func confidenceForPage(page *core.Page, number int, level core.ConfidenceLevel) (pageConfidence, bool) {
 	relevant := false
 	if page.Confidence != nil {

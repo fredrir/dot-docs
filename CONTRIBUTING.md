@@ -1,6 +1,6 @@
 # Contributing to dot-docs
 
-Thank you for contributing code, tests, documentation, bug reports, or design feedback. Open focused pull requests where possible and describe how the change was tested.
+Thank you for contributing code, documentation, bug reports, or design feedback. Open focused pull requests where possible and describe how the change was tested.
 
 ## Development
 
@@ -41,7 +41,6 @@ Thank you for contributing code, tests, documentation, bug reports, or design fe
 
 ```sh
 go build ./...
-go test ./...
 go vet ./...
 golangci-lint run
 ```

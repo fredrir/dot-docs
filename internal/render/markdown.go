@@ -8,8 +8,6 @@ import (
 	"github.com/fredrir/dot-docs/internal/core"
 )
 
-// markdownBody renders every page and concatenates them in order: pages are
-// separated by one blank line and the document ends with exactly one newline.
 func markdownBody(doc *core.Document, opts core.RenderOptions) (string, []core.Asset, error) {
 	replacements, assets, err := markdownImages(doc, opts)
 	if err != nil {
@@ -25,9 +23,6 @@ func markdownBody(doc *core.Document, opts core.RenderOptions) (string, []core.A
 	return strings.TrimRight(out.String(), "\n") + "\n", assets, nil
 }
 
-// markdownPage renders one page, trimming the surrounding newlines the API
-// emits, rewriting image references and wrapping the header and footer in their
-// semantic HTML elements when they were extracted.
 func markdownPage(page *core.Page, replacements map[string]string, opts core.RenderOptions) string {
 	content := pageContent(page, replacements)
 	parts := make([]string, 0, 3)
@@ -47,14 +42,10 @@ func markdownPage(page *core.Page, replacements map[string]string, opts core.Ren
 	return strings.Join(parts, "\n\n")
 }
 
-// pageContent rewrites image references and trims the leading and trailing
-// newlines the API emits. Only newlines are trimmed, never spaces.
 func pageContent(page *core.Page, replacements map[string]string) string {
 	return strings.Trim(rewriteImageRefs(page.Markdown, replacements), "\n")
 }
 
-// writeFrontMatter appends the YAML front matter shared by standalone markdown.
-// String values use Go %q, whose escapes are valid inside YAML double quotes.
 func writeFrontMatter(out *strings.Builder, doc *core.Document, opts core.RenderOptions) {
 	pageCount := opts.PageCount
 	if pageCount == 0 {

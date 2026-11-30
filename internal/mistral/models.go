@@ -2,9 +2,6 @@ package mistral
 
 import "github.com/fredrir/dot-docs/internal/core"
 
-// ocrAPIRequest is the JSON body of POST /v1/ocr. False values for fields whose
-// API default is false are omitted; include_blocks is always sent because its
-// API default is true.
 type ocrAPIRequest struct {
 	Model                       string        `json:"model"`
 	Document                    documentChunk `json:"document"`
@@ -16,8 +13,6 @@ type ocrAPIRequest struct {
 	ConfidenceScoresGranularity string        `json:"confidence_scores_granularity,omitempty"`
 }
 
-// documentChunk is either a document_url or an image_url chunk. The API accepts
-// the image URL as a plain string inside image_url.
 type documentChunk struct {
 	Type         string `json:"type"`
 	DocumentURL  string `json:"document_url,omitempty"`
@@ -25,7 +20,6 @@ type documentChunk struct {
 	ImageURL     string `json:"image_url,omitempty"`
 }
 
-// newOCRAPIRequest maps the core request onto the wire format.
 func newOCRAPIRequest(req core.OCRRequest) ocrAPIRequest {
 	body := ocrAPIRequest{
 		Model:                       req.Model,
@@ -48,8 +42,6 @@ func newOCRAPIRequest(req core.OCRRequest) ocrAPIRequest {
 	return body
 }
 
-// confidenceGranularity is the API value for a confidence level, empty for
-// ConfidenceNone so the field is omitted.
 func confidenceGranularity(level core.ConfidenceLevel) string {
 	switch level {
 	case core.ConfidencePage:
@@ -63,14 +55,12 @@ func confidenceGranularity(level core.ConfidenceLevel) string {
 	}
 }
 
-// ocrAPIResponse is the body of a successful POST /v1/ocr.
 type ocrAPIResponse struct {
 	Pages     []ocrAPIPage `json:"pages"`
 	Model     string       `json:"model"`
 	UsageInfo *ocrAPIUsage `json:"usage_info"`
 }
 
-// ocrAPIPage is one page of the OCR response.
 type ocrAPIPage struct {
 	Index            int                   `json:"index"`
 	Markdown         string                `json:"markdown"`
@@ -82,7 +72,6 @@ type ocrAPIPage struct {
 	ConfidenceScores *ocrAPIPageConfidence `json:"confidence_scores"`
 }
 
-// ocrAPIImage is an image extracted from a page.
 type ocrAPIImage struct {
 	ID              string `json:"id"`
 	TopLeftX        int    `json:"top_left_x"`
@@ -93,15 +82,12 @@ type ocrAPIImage struct {
 	ImageAnnotation string `json:"image_annotation"`
 }
 
-// ocrAPIDimensions is the rendered page size.
 type ocrAPIDimensions struct {
 	DPI    int `json:"dpi"`
 	Height int `json:"height"`
 	Width  int `json:"width"`
 }
 
-// ocrAPIBlock is a paragraph-level block. Image and table blocks carry the id
-// of the entry they reference.
 type ocrAPIBlock struct {
 	Type             string                 `json:"type"`
 	Content          string                 `json:"content"`
@@ -114,34 +100,29 @@ type ocrAPIBlock struct {
 	ConfidenceScores *ocrAPIBlockConfidence `json:"confidence_scores"`
 }
 
-// ocrAPIPageConfidence is the page-level confidence block.
 type ocrAPIPageConfidence struct {
 	Average *float64               `json:"average_page_confidence_score"`
 	Minimum *float64               `json:"minimum_page_confidence_score"`
 	Words   []ocrAPIWordConfidence `json:"word_confidence_scores"`
 }
 
-// ocrAPIBlockConfidence is the per-block confidence block.
 type ocrAPIBlockConfidence struct {
 	AverageContent *float64 `json:"average_content_confidence_score"`
 	MinimumContent *float64 `json:"minimum_content_confidence_score"`
 	BlockType      *float64 `json:"block_type_confidence_score"`
 }
 
-// ocrAPIWordConfidence is one scored word in the page markdown.
 type ocrAPIWordConfidence struct {
 	Text       string  `json:"text"`
 	Confidence float64 `json:"confidence"`
 	StartIndex int     `json:"start_index"`
 }
 
-// ocrAPIUsage is what the request consumed.
 type ocrAPIUsage struct {
 	PagesProcessed int    `json:"pages_processed"`
 	DocSizeBytes   *int64 `json:"doc_size_bytes"`
 }
 
-// document normalizes the wire response into the core model.
 func (r ocrAPIResponse) document() *core.Document {
 	doc := &core.Document{Model: r.Model, Pages: make([]core.Page, 0, len(r.Pages))}
 	for _, page := range r.Pages {
@@ -154,7 +135,6 @@ func (r ocrAPIResponse) document() *core.Document {
 	return doc
 }
 
-// page normalizes one page.
 func (p ocrAPIPage) page() core.Page {
 	page := core.Page{
 		Index:    p.Index,
@@ -199,7 +179,6 @@ func (p ocrAPIPage) page() core.Page {
 	return page
 }
 
-// confidence normalizes a block confidence block, nil when the API sent none.
 func (b ocrAPIBlock) confidence() *core.BlockConfidence {
 	if b.ConfidenceScores == nil {
 		return nil
@@ -211,7 +190,6 @@ func (b ocrAPIBlock) confidence() *core.BlockConfidence {
 	}
 }
 
-// confidence normalizes page confidence scores and their words.
 func (c ocrAPIPageConfidence) confidence() *core.PageConfidence {
 	confidence := &core.PageConfidence{Average: c.Average, Minimum: c.Minimum}
 	for _, word := range c.Words {
@@ -224,7 +202,6 @@ func (c ocrAPIPageConfidence) confidence() *core.PageConfidence {
 	return confidence
 }
 
-// stringValue dereferences an optional API string, mapping null to "".
 func stringValue(value *string) string {
 	if value == nil {
 		return ""

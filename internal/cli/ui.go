@@ -57,8 +57,6 @@ func (m spinnerModel) View() tea.View {
 	return tea.NewView(m.spinner.View() + " " + label)
 }
 
-// startSpinner shows progress on w and returns an idempotent stop function.
-// Nothing is drawn when w is not a terminal, so piped stdout/stderr stay clean.
 func startSpinner(w io.Writer, label string) func() {
 	if !isTerminal(w) {
 		return func() {}

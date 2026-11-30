@@ -1,4 +1,3 @@
-// Package cli wires the Cobra commands to the application services.
 package cli
 
 import (
@@ -17,16 +16,12 @@ import (
 	"github.com/fredrir/dot-docs/internal/storage"
 )
 
-// services is the application surface the commands call. Function values keep
-// the command tree testable without a network or an OS keychain.
 type services struct {
 	extract func(context.Context, app.ExtractRequest) (app.ExtractResult, error)
 	login   func(context.Context, string) error
 	logout  func() error
 }
 
-// Execute runs the CLI and returns the process exit code: 0 on success and 1
-// when the command fails. Errors are rendered on stderr.
 func Execute() int {
 	return run(context.Background(), wire(), os.Args[1:], os.Stdin, os.Stdout, os.Stderr)
 }
